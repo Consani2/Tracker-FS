@@ -26,10 +26,11 @@ function ExibirEpsTemporada(props) {
     const [serieNaLista, setSerieNaLista] = useState(false);
     const todosEpAssistidos = dadosTemporada?.episodes?.every(ep =>
         epsAssistidos.some(item =>
-            item.season_number === ep.season_number &&
+            item.season_number === dadosTemporada?.season_number &&
             item.episode_number === ep.season_number
         )
     )
+
     console.log("todosEpsAssistidos: ", todosEpAssistidos)
 
     useEffect(() => {
@@ -107,7 +108,9 @@ function ExibirEpsTemporada(props) {
             }
 
             for (var i = 0; i < dadosTemporada?.episodes?.length; i++){
-                if (!epsAssistidos.some(item => dadosTemporada?.episodes[i]?.episode_number === item.episode_number)){
+                if (!epsAssistidos.some(item => dadosTemporada?.episodes[i]?.episode_number === item.episode_number &&
+                    dadosTemporada[i]?.season_number === item.season_number
+                )){
                     await marcarEpAssistido(dadosTemporada?.season_number, dadosTemporada?.episodes[i]?.episode_number)
                 }
             }
@@ -119,9 +122,12 @@ function ExibirEpsTemporada(props) {
 
     async function desmarcarTodosEpsAssistidos(){
         try{
-            for (var i = 0; i < epsAssistidos.length;i++){
+            const epsTemporada = epsAssistidos.filter(item =>
+                item.season_number === dadosTemporada.season_number
+            )
+            for (var i = 0; i < epsTemporada.length;i++){
                 console.log(epsAssistidos[i].episode_number)
-                await desmarcarEpisodio(epsAssistidos[i].season_number, epsAssistidos[i].episode_number)
+                await desmarcarEpisodio(epsTemporada[i].season_number, epsTemporada[i].episode_number)
             }
         } catch (err) {
             console.log("Erro ao desmarcar todos eps da temporada: ", err)
