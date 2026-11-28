@@ -24,7 +24,13 @@ function ExibirEpsTemporada(props) {
     const [dadosTemporada, setDadosTemporada] = useState(null);
     const [epsAssistidos, setEpAssistido] = useState([]);
     const [serieNaLista, setSerieNaLista] = useState(false);
-    //console.log("dados temporada: ", dadosTemporada)
+    const todosEpAssistidos = dadosTemporada?.episodes?.every(ep =>
+        epsAssistidos.some(item =>
+            item.season_number === ep.season_number &&
+            item.episode_number === ep.season_number
+        )
+    )
+    console.log("todosEpsAssistidos: ", todosEpAssistidos)
 
     useEffect(() => {
         setSerieNaLista(serieEstaNaLista(listaUser, serieId));
@@ -111,6 +117,18 @@ function ExibirEpsTemporada(props) {
         }
     }
 
+    async function desmarcarTodosEpsAssistidos(){
+        try{
+            for (var i = 0; i < epsAssistidos.length;i++){
+                console.log(epsAssistidos[i].episode_number)
+                await desmarcarEpisodio(epsAssistidos[i].season_number, epsAssistidos[i].episode_number)
+            }
+        } catch (err) {
+            console.log("Erro ao desmarcar todos eps da temporada: ", err)
+        }
+        //console.log("Tamanho ep_assistidos: ", epsAssistidos.length )
+    }
+
     async function removerSerieDaLista() {
         if (!serieId || typeof props.removerDaLista !== "function") {
             return;
@@ -168,6 +186,9 @@ function ExibirEpsTemporada(props) {
     }
 
     async function desmarcarEpisodio(seasonNumber, episodeNumber) {
+        //console.log("Função desmarcar ep chamada");
+        //console.log("Season number: ", seasonNumber)
+        //console.log("episode number: ", episodeNumber)
         try {
             await removerEpAssistidoAPI(serieId, seasonNumber, episodeNumber);
 
@@ -222,7 +243,17 @@ function ExibirEpsTemporada(props) {
             </select>
 
             <br></br>
-            <button onClick={marcarTodosEpsAssistidos}>Marcar Temporada como Assistida</button>
+                {!todosEpAssistidos ?
+                    (
+                        <button onClick={marcarTodosEpsAssistidos}>Marcar Temporada como Assistida</button>
+                    ) : (
+                        <button onClick={desmarcarTodosEpsAssistidos}>Desmarcar Temporada como Assistida</button>
+                    )
+
+                }
+
+
+
 
             <h4>Número de episódios: {dadosTemporada?.episodes?.length ?? 0}</h4>
 
