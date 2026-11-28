@@ -24,7 +24,7 @@ function ExibirEpsTemporada(props) {
     const [dadosTemporada, setDadosTemporada] = useState(null);
     const [epsAssistidos, setEpAssistido] = useState([]);
     const [serieNaLista, setSerieNaLista] = useState(false);
-    //console.log("Eps assistidos: ", epsAssistidos)
+    //console.log("dados temporada: ", dadosTemporada)
 
     useEffect(() => {
         setSerieNaLista(serieEstaNaLista(listaUser, serieId));
@@ -94,6 +94,23 @@ function ExibirEpsTemporada(props) {
         }
     }
 
+    async function marcarTodosEpsAssistidos() {
+        try {
+            if (!serieNaLista) {
+                await adicionarSerieListaUser();
+            }
+
+            for (var i = 0; i < dadosTemporada?.episodes?.length; i++){
+                if (!epsAssistidos.some(item => dadosTemporada?.episodes[i]?.episode_number === item.episode_number)){
+                    await marcarEpAssistido(dadosTemporada?.season_number, dadosTemporada?.episodes[i]?.episode_number)
+                }
+            }
+
+        } catch (error){
+            console.log("Erro ao marcar todos eps da temporada: ", error.message)
+        }
+    }
+
     async function removerSerieDaLista() {
         if (!serieId || typeof props.removerDaLista !== "function") {
             return;
@@ -115,6 +132,7 @@ function ExibirEpsTemporada(props) {
 
                 console.log("Série adicionada.");
             }
+
 
             console.log("Marcando episódio...", {
                 serieId,
@@ -202,6 +220,9 @@ function ExibirEpsTemporada(props) {
                     </option>
                 ))}
             </select>
+
+            <br></br>
+            <button onClick={marcarTodosEpsAssistidos}>Marcar Temporada como Assistida</button>
 
             <h4>Número de episódios: {dadosTemporada?.episodes?.length ?? 0}</h4>
 
